@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { DashboardLayout } from '@/components/DashboardLayout';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { User, Lock, Bell, Palette, Save } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -54,14 +52,14 @@ export default function SettingsPage() {
     setIsSaving(true);
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
-      
+
       const updatedUser = {
         name: formData.name,
         email: formData.email,
       };
       localStorage.setItem('user', JSON.stringify(updatedUser));
       setUser(updatedUser);
-      
+
       toast.success('Profile updated successfully!');
     } catch (error) {
       toast.error('Failed to update profile');
@@ -89,7 +87,7 @@ export default function SettingsPage() {
     setIsSaving(true);
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
-      
+
       toast.success('Password changed successfully!');
       setFormData(prev => ({
         ...prev,
@@ -108,13 +106,13 @@ export default function SettingsPage() {
     setIsSaving(true);
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
-      
+
       localStorage.setItem('notificationSettings', JSON.stringify({
         attendanceAlerts: formData.attendanceAlerts,
         classReminders: formData.classReminders,
         timerNotifications: formData.timerNotifications,
       }));
-      
+
       toast.success('Notification settings updated!');
     } catch (error) {
       toast.error('Failed to update settings');
@@ -126,232 +124,358 @@ export default function SettingsPage() {
   if (!user) return null;
 
   const tabs = [
-    { id: 'profile', label: 'Profile', icon: User },
-    { id: 'security', label: 'Security', icon: Lock },
-    { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'appearance', label: 'Appearance', icon: Palette },
+    { id: 'profile', label: 'Profile', icon: User, emoji: '👤', color: '#C17B5A' },
+    { id: 'security', label: 'Security', icon: Lock, emoji: '🔐', color: '#4A9B7F' },
+    { id: 'notifications', label: 'Notifications', icon: Bell, emoji: '🔔', color: '#D4A843' },
+    { id: 'appearance', label: 'Appearance', icon: Palette, emoji: '🎨', color: '#E8836A' },
   ];
+
+  const labelStyle = {
+    display: 'block',
+    fontFamily: 'Nunito, sans-serif',
+    fontWeight: 700,
+    fontSize: '0.75rem',
+    textTransform: 'uppercase' as const,
+    letterSpacing: '0.08em',
+    color: 'var(--foreground)',
+    marginBottom: '6px',
+  };
+
+  const activeTabColor = tabs.find(t => t.id === activeTab)?.color || '#C17B5A';
 
   return (
     <DashboardLayout currentPage="settings" onLogout={handleLogout}>
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold mb-2">Settings</h1>
-        <p className="text-muted-foreground">Manage your account and preferences</p>
+      <div className="mb-8 animate-slideUp">
+        <h1 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: 'clamp(1.8rem, 3vw, 2.5rem)', textTransform: 'uppercase', color: 'var(--foreground)', lineHeight: 1 }}>
+          Settings ⚙️
+        </h1>
+        <p style={{ color: 'var(--muted-foreground)', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '4px' }}>
+          Manage your account and preferences
+        </p>
       </div>
 
       {/* Tabs */}
       <div className="flex gap-2 mb-8 overflow-x-auto pb-2">
         {tabs.map(tab => {
-          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary text-foreground hover:bg-secondary/80'
-              }`}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl whitespace-nowrap transition-all duration-200"
+              style={{
+                fontFamily: 'Nunito, sans-serif',
+                fontWeight: 800,
+                fontSize: '0.8rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em',
+                background: isActive ? tab.color : 'var(--secondary)',
+                color: isActive ? 'white' : 'var(--foreground)',
+                border: `2px solid ${isActive ? 'var(--foreground)' : 'var(--border)'}`,
+                boxShadow: isActive ? `3px 3px 0px var(--foreground)` : 'none',
+                transform: isActive ? 'translate(-1px, -1px)' : '',
+              }}
+              onMouseEnter={e => {
+                if (!isActive) e.currentTarget.style.background = 'var(--muted)';
+              }}
+              onMouseLeave={e => {
+                if (!isActive) e.currentTarget.style.background = 'var(--secondary)';
+              }}
             >
-              <Icon size={18} />
+              <span>{tab.emoji}</span>
               {tab.label}
             </button>
           );
         })}
       </div>
 
-      {/* Profile Tab */}
-      {activeTab === 'profile' && (
-        <Card className="p-8 card-shadow max-w-2xl">
-          <h2 className="text-2xl font-bold mb-6">Profile Information</h2>
-          
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium mb-2">Full Name</label>
-              <input
-                type="text"
-                value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="input-base"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Email Address</label>
-              <input
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                className="input-base"
-              />
-            </div>
-
-            <Button
-              onClick={handleSaveProfile}
-              disabled={isSaving}
-              className="button-primary"
-            >
-              <Save size={20} className="mr-2" />
-              {isSaving ? 'Saving...' : 'Save Changes'}
-            </Button>
-          </div>
-        </Card>
-      )}
-
-      {/* Security Tab */}
-      {activeTab === 'security' && (
-        <Card className="p-8 card-shadow max-w-2xl">
-          <h2 className="text-2xl font-bold mb-6">Change Password</h2>
-          
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium mb-2">Current Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={formData.currentPassword}
-                onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
-                className="input-base"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">New Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={formData.newPassword}
-                onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
-                className="input-base"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Confirm New Password</label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={formData.confirmPassword}
-                onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                className="input-base"
-              />
-            </div>
-
-            <Button
-              onClick={handleChangePassword}
-              disabled={isSaving}
-              className="button-primary"
-            >
-              <Lock size={20} className="mr-2" />
-              {isSaving ? 'Updating...' : 'Update Password'}
-            </Button>
-          </div>
-        </Card>
-      )}
-
-      {/* Notifications Tab */}
-      {activeTab === 'notifications' && (
-        <Card className="p-8 card-shadow max-w-2xl">
-          <h2 className="text-2xl font-bold mb-6">Notification Preferences</h2>
-          
-          <div className="space-y-6">
-            <label className="flex items-center gap-4 p-4 bg-secondary/50 rounded-lg cursor-pointer hover:bg-secondary transition-colors">
-              <input
-                type="checkbox"
-                checked={formData.attendanceAlerts}
-                onChange={(e) => setFormData({ ...formData, attendanceAlerts: e.target.checked })}
-                className="w-5 h-5 rounded border-border"
-              />
-              <div className="flex-1">
-                <p className="font-semibold">Attendance Alerts</p>
-                <p className="text-sm text-muted-foreground">Get notified when attendance is below 75%</p>
+      {/* Tab Content */}
+      <div className="max-w-2xl">
+        {/* Profile Tab */}
+        {activeTab === 'profile' && (
+          <div
+            className="rounded-2xl p-6 animate-slideUp"
+            style={{
+              background: 'var(--card)',
+              border: '2px solid var(--foreground)',
+              boxShadow: '5px 5px 0px var(--foreground)',
+            }}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div
+                className="w-12 h-12 flex items-center justify-center rounded-xl text-2xl"
+                style={{ background: '#C17B5A18', border: '2px solid #C17B5A' }}
+              >
+                👤
               </div>
-            </label>
+              <h2 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase', color: 'var(--foreground)' }}>
+                Profile Information
+              </h2>
+            </div>
 
-            <label className="flex items-center gap-4 p-4 bg-secondary/50 rounded-lg cursor-pointer hover:bg-secondary transition-colors">
-              <input
-                type="checkbox"
-                checked={formData.classReminders}
-                onChange={(e) => setFormData({ ...formData, classReminders: e.target.checked })}
-                className="w-5 h-5 rounded border-border"
-              />
-              <div className="flex-1">
-                <p className="font-semibold">Class Reminders</p>
-                <p className="text-sm text-muted-foreground">Receive reminders before your classes</p>
+            <div className="space-y-5">
+              <div>
+                <label style={labelStyle}>Full Name</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="input-base"
+                />
               </div>
-            </label>
 
-            <label className="flex items-center gap-4 p-4 bg-secondary/50 rounded-lg cursor-pointer hover:bg-secondary transition-colors">
-              <input
-                type="checkbox"
-                checked={formData.timerNotifications}
-                onChange={(e) => setFormData({ ...formData, timerNotifications: e.target.checked })}
-                className="w-5 h-5 rounded border-border"
-              />
-              <div className="flex-1">
-                <p className="font-semibold">Timer Notifications</p>
-                <p className="text-sm text-muted-foreground">Get notified when focus sessions end</p>
+              <div>
+                <label style={labelStyle}>Email Address</label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="input-base"
+                />
               </div>
-            </label>
 
-            <Button
-              onClick={handleSaveNotifications}
-              disabled={isSaving}
-              className="button-primary"
-            >
-              <Bell size={20} className="mr-2" />
-              {isSaving ? 'Saving...' : 'Save Preferences'}
-            </Button>
+              <button
+                onClick={handleSaveProfile}
+                disabled={isSaving}
+                className="button-primary h-11 px-6 text-sm flex items-center gap-2"
+                style={{ opacity: isSaving ? 0.7 : 1 }}
+              >
+                <Save size={18} />
+                {isSaving ? 'Saving...' : 'Save Changes'}
+              </button>
+            </div>
           </div>
-        </Card>
-      )}
+        )}
 
-      {/* Appearance Tab */}
-      {activeTab === 'appearance' && (
-        <Card className="p-8 card-shadow max-w-2xl">
-          <h2 className="text-2xl font-bold mb-6">Appearance</h2>
-          
-          <div className="space-y-6">
-            <div>
-              <p className="text-sm font-medium mb-4">Theme</p>
-              <div className="grid grid-cols-2 gap-4">
-                <button
-                  onClick={toggleTheme}
-                  className={`p-6 rounded-lg border-2 transition-all ${
-                    theme === 'light'
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border hover:border-primary/50'
-                  }`}
+        {/* Security Tab */}
+        {activeTab === 'security' && (
+          <div
+            className="rounded-2xl p-6 animate-slideUp"
+            style={{
+              background: 'var(--card)',
+              border: '2px solid var(--foreground)',
+              boxShadow: '5px 5px 0px var(--foreground)',
+            }}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div
+                className="w-12 h-12 flex items-center justify-center rounded-xl text-2xl"
+                style={{ background: '#4A9B7F18', border: '2px solid #4A9B7F' }}
+              >
+                🔐
+              </div>
+              <h2 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase', color: 'var(--foreground)' }}>
+                Change Password
+              </h2>
+            </div>
+
+            <div className="space-y-5">
+              <div>
+                <label style={labelStyle}>Current Password</label>
+                <input
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.currentPassword}
+                  onChange={(e) => setFormData({ ...formData, currentPassword: e.target.value })}
+                  className="input-base"
+                />
+              </div>
+
+              <div>
+                <label style={labelStyle}>New Password</label>
+                <input
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.newPassword}
+                  onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
+                  className="input-base"
+                />
+              </div>
+
+              <div>
+                <label style={labelStyle}>Confirm New Password</label>
+                <input
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.confirmPassword}
+                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                  className="input-base"
+                />
+              </div>
+
+              <button
+                onClick={handleChangePassword}
+                disabled={isSaving}
+                className="button-primary h-11 px-6 text-sm flex items-center gap-2"
+                style={{ background: '#4A9B7F', opacity: isSaving ? 0.7 : 1 }}
+              >
+                <Lock size={18} />
+                {isSaving ? 'Updating...' : 'Update Password'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Notifications Tab */}
+        {activeTab === 'notifications' && (
+          <div
+            className="rounded-2xl p-6 animate-slideUp"
+            style={{
+              background: 'var(--card)',
+              border: '2px solid var(--foreground)',
+              boxShadow: '5px 5px 0px var(--foreground)',
+            }}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div
+                className="w-12 h-12 flex items-center justify-center rounded-xl text-2xl"
+                style={{ background: '#D4A84318', border: '2px solid #D4A843' }}
+              >
+                🔔
+              </div>
+              <h2 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase', color: 'var(--foreground)' }}>
+                Notifications
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              {[
+                {
+                  key: 'attendanceAlerts' as const,
+                  label: 'Attendance Alerts',
+                  desc: 'Get notified when attendance is below 75%',
+                  emoji: '⚠️',
+                },
+                {
+                  key: 'classReminders' as const,
+                  label: 'Class Reminders',
+                  desc: 'Receive reminders before your classes',
+                  emoji: '⏰',
+                },
+                {
+                  key: 'timerNotifications' as const,
+                  label: 'Timer Notifications',
+                  desc: 'Get notified when focus sessions end',
+                  emoji: '🔔',
+                },
+              ].map(item => (
+                <label
+                  key={item.key}
+                  className="flex items-center gap-4 p-4 rounded-xl cursor-pointer transition-all duration-200"
+                  style={{
+                    background: 'var(--secondary)',
+                    border: '2px solid var(--border)',
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = '#D4A843'; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; }}
                 >
-                  <div className="text-2xl mb-2">☀️</div>
-                  <p className="font-semibold">Light Mode</p>
-                  <p className="text-xs text-muted-foreground">Bright and clean</p>
-                </button>
+                  <input
+                    type="checkbox"
+                    checked={formData[item.key]}
+                    onChange={(e) => setFormData({ ...formData, [item.key]: e.target.checked })}
+                    className="w-5 h-5 rounded"
+                    style={{ accentColor: '#D4A843', flexShrink: 0 }}
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span>{item.emoji}</span>
+                      <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, color: 'var(--foreground)', fontSize: '0.95rem' }}>
+                        {item.label}
+                      </p>
+                    </div>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--muted-foreground)', fontFamily: 'Nunito Sans, sans-serif' }}>
+                      {item.desc}
+                    </p>
+                  </div>
+                </label>
+              ))}
 
-                <button
-                  onClick={toggleTheme}
-                  className={`p-6 rounded-lg border-2 transition-all ${
-                    theme === 'dark'
-                      ? 'border-primary bg-primary/10'
-                      : 'border-border hover:border-primary/50'
-                  }`}
-                >
-                  <div className="text-2xl mb-2">🌙</div>
-                  <p className="font-semibold">Dark Mode</p>
-                  <p className="text-xs text-muted-foreground">Easy on the eyes</p>
-                </button>
+              <button
+                onClick={handleSaveNotifications}
+                disabled={isSaving}
+                className="button-primary h-11 px-6 text-sm flex items-center gap-2"
+                style={{ background: '#D4A843', opacity: isSaving ? 0.7 : 1 }}
+              >
+                <Bell size={18} />
+                {isSaving ? 'Saving...' : 'Save Preferences'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Appearance Tab */}
+        {activeTab === 'appearance' && (
+          <div
+            className="rounded-2xl p-6 animate-slideUp"
+            style={{
+              background: 'var(--card)',
+              border: '2px solid var(--foreground)',
+              boxShadow: '5px 5px 0px var(--foreground)',
+            }}
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div
+                className="w-12 h-12 flex items-center justify-center rounded-xl text-2xl"
+                style={{ background: '#E8836A18', border: '2px solid #E8836A' }}
+              >
+                🎨
               </div>
+              <h2 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase', color: 'var(--foreground)' }}>
+                Appearance
+              </h2>
             </div>
 
-            <div className="p-4 bg-secondary/50 rounded-lg">
-              <p className="text-sm text-muted-foreground">
-                Current theme: <span className="font-semibold text-foreground capitalize">{theme} Mode</span>
+            <p style={{ ...labelStyle, marginBottom: '16px' }}>Theme</p>
+            <div className="grid grid-cols-2 gap-4">
+              {[
+                { id: 'light', label: 'Light Mode', emoji: '☀️', desc: 'Bright and clean', bg: '#FAF6F0' },
+                { id: 'dark', label: 'Dark Mode', emoji: '🌙', desc: 'Easy on the eyes', bg: '#2C1810' },
+              ].map(t => (
+                <button
+                  key={t.id}
+                  onClick={toggleTheme}
+                  className="p-6 rounded-2xl transition-all duration-200"
+                  style={{
+                    border: `2px solid ${theme === t.id ? 'var(--foreground)' : 'var(--border)'}`,
+                    boxShadow: theme === t.id ? '4px 4px 0px var(--foreground)' : 'none',
+                    background: theme === t.id ? `${activeTabColor}15` : 'var(--secondary)',
+                    transform: theme === t.id ? 'translate(-1px, -1px)' : '',
+                  }}
+                  onMouseEnter={e => {
+                    if (theme !== t.id) {
+                      e.currentTarget.style.borderColor = 'var(--foreground)';
+                      e.currentTarget.style.boxShadow = '3px 3px 0px var(--foreground)';
+                    }
+                  }}
+                  onMouseLeave={e => {
+                    if (theme !== t.id) {
+                      e.currentTarget.style.borderColor = 'var(--border)';
+                      e.currentTarget.style.boxShadow = 'none';
+                    }
+                  }}
+                >
+                  <div style={{ fontSize: '2rem', marginBottom: '8px' }}>{t.emoji}</div>
+                  <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '0.95rem', color: 'var(--foreground)' }}>{t.label}</p>
+                  <p style={{ fontSize: '0.75rem', color: 'var(--muted-foreground)', marginTop: '4px' }}>{t.desc}</p>
+                </button>
+              ))}
+            </div>
+
+            <div
+              className="mt-4 p-4 rounded-xl"
+              style={{ background: 'var(--secondary)', border: '1.5px dashed var(--border)' }}
+            >
+              <p style={{ fontSize: '0.85rem', color: 'var(--muted-foreground)', fontFamily: 'Nunito, sans-serif', fontWeight: 700 }}>
+                Current theme:{' '}
+                <span style={{ color: 'var(--foreground)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {theme} Mode
+                </span>
               </p>
             </div>
           </div>
-        </Card>
-      )}
+        )}
+      </div>
     </DashboardLayout>
   );
 }

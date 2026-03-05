@@ -38,13 +38,13 @@ export function SignUpPage({ onSuccess, onLogin }: SignUpPageProps) {
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       // Store user data in localStorage
       localStorage.setItem('user', JSON.stringify({
         email: data.email,
         name: data.name,
       }));
-      
+
       toast.success('Account created successfully!');
       onSuccess();
     } catch (error) {
@@ -54,127 +54,216 @@ export function SignUpPage({ onSuccess, onLogin }: SignUpPageProps) {
     }
   };
 
+  const labelStyle = {
+    display: 'block',
+    fontFamily: 'Nunito, sans-serif',
+    fontWeight: 700,
+    fontSize: '0.8rem',
+    textTransform: 'uppercase' as const,
+    letterSpacing: '0.08em',
+    color: 'var(--foreground)',
+    marginBottom: '8px',
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-secondary/30 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary/70 rounded-lg flex items-center justify-center mx-auto mb-4">
-            <User className="text-primary-foreground" size={24} />
-          </div>
-          <h1 className="text-3xl font-bold">Create Account</h1>
-          <p className="text-muted-foreground mt-2">Join StudyHub and organize your academic life</p>
-        </div>
+    <div
+      className="min-h-screen flex items-center justify-center p-4 py-8"
+      style={{ background: 'var(--background)', position: 'relative', overflow: 'hidden' }}
+    >
+      {/* Blob Decorations */}
+      <div style={{ position: 'fixed', top: '-60px', right: '-60px', width: '280px', height: '240px', background: '#C17B5A', borderRadius: '40% 60% 50% 70% / 60% 40% 70% 50%', opacity: 0.8, zIndex: 0 }} />
+      <div style={{ position: 'fixed', bottom: '-50px', left: '-50px', width: '240px', height: '200px', background: '#D4A843', borderRadius: '60% 40% 70% 50% / 50% 60% 40% 70%', opacity: 0.75, zIndex: 0 }} />
+      <div style={{ position: 'fixed', top: '30%', left: '-80px', width: '180px', height: '160px', background: '#4A9B7F', borderRadius: '50% 70% 40% 60% / 40% 60% 70% 50%', opacity: 0.6, zIndex: 0 }} />
 
-        {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* Name Field */}
-          <div>
-            <label className="block text-sm font-medium mb-2 text-foreground">Full Name</label>
-            <div className="relative">
-              <User className="absolute left-3 top-3 text-muted-foreground" size={20} />
-              <input
-                {...register('name')}
-                type="text"
-                placeholder="John Doe"
-                className="input-base pl-10"
-              />
-            </div>
-            {errors.name && (
-              <p className="text-destructive text-sm mt-1">{errors.name.message}</p>
-            )}
-          </div>
-
-          {/* Email Field */}
-          <div>
-            <label className="block text-sm font-medium mb-2 text-foreground">Email Address</label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-3 text-muted-foreground" size={20} />
-              <input
-                {...register('email')}
-                type="email"
-                placeholder="you@example.com"
-                className="input-base pl-10"
-              />
-            </div>
-            {errors.email && (
-              <p className="text-destructive text-sm mt-1">{errors.email.message}</p>
-            )}
-          </div>
-
-          {/* Password Field */}
-          <div>
-            <label className="block text-sm font-medium mb-2 text-foreground">Password</label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 text-muted-foreground" size={20} />
-              <input
-                {...register('password')}
-                type="password"
-                placeholder="••••••••"
-                className="input-base pl-10"
-              />
-            </div>
-            {errors.password && (
-              <p className="text-destructive text-sm mt-1">{errors.password.message}</p>
-            )}
-          </div>
-
-          {/* Confirm Password Field */}
-          <div>
-            <label className="block text-sm font-medium mb-2 text-foreground">Confirm Password</label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 text-muted-foreground" size={20} />
-              <input
-                {...register('confirmPassword')}
-                type="password"
-                placeholder="••••••••"
-                className="input-base pl-10"
-              />
-            </div>
-            {errors.confirmPassword && (
-              <p className="text-destructive text-sm mt-1">{errors.confirmPassword.message}</p>
-            )}
-          </div>
-
-          {/* Terms */}
-          <label className="flex items-start gap-2 cursor-pointer">
-            <input type="checkbox" className="w-4 h-4 rounded border-border mt-1" />
-            <span className="text-sm text-muted-foreground">
-              I agree to the Terms of Service and Privacy Policy
-            </span>
-          </label>
-
-          {/* Submit Button */}
-          <Button
-            type="submit"
-            disabled={isLoading}
-            className="button-primary w-full h-12 text-base mt-6"
-          >
-            {isLoading ? 'Creating account...' : 'Create Account'} <ArrowRight size={20} className="ml-2" />
-          </Button>
-        </form>
-
-        {/* Divider */}
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-border" />
-          </div>
-          <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-background text-muted-foreground">Already have an account?</span>
-          </div>
-        </div>
-
-        {/* Sign In Link */}
-        <Button
-          onClick={onLogin}
-          variant="outline"
-          className="w-full h-12 text-base border-border hover:bg-secondary"
+      <div className="w-full max-w-md" style={{ position: 'relative', zIndex: 1 }}>
+        {/* Card */}
+        <div
+          className="rounded-3xl p-8"
+          style={{
+            background: 'var(--card)',
+            border: '3px solid var(--foreground)',
+            boxShadow: '8px 8px 0px var(--foreground)',
+          }}
         >
-          Sign In
-        </Button>
+          {/* Header */}
+          <div className="text-center mb-8">
+            <div
+              className="w-16 h-16 flex items-center justify-center rounded-2xl mx-auto mb-4 text-3xl animate-float"
+              style={{
+                background: '#4A9B7F',
+                border: '2px solid var(--foreground)',
+                boxShadow: '4px 4px 0px var(--foreground)',
+              }}
+            >
+              🎒
+            </div>
+            <h1
+              style={{
+                fontFamily: 'Nunito, sans-serif',
+                fontWeight: 900,
+                fontSize: '2rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.02em',
+                color: 'var(--foreground)',
+              }}
+            >
+              Create Account
+            </h1>
+            <p style={{ color: 'var(--success)', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '4px' }}>
+              Join StudyHub Today
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {/* Name Field */}
+            <div>
+              <label style={labelStyle}>Full Name</label>
+              <div style={{ position: 'relative' }}>
+                <User style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-foreground)' }} size={18} />
+                <input
+                  {...register('name')}
+                  type="text"
+                  placeholder="John Doe"
+                  className="input-base"
+                  style={{ paddingLeft: '44px' }}
+                />
+              </div>
+              {errors.name && (
+                <p style={{ color: 'var(--destructive)', fontSize: '0.8rem', marginTop: '4px', fontWeight: 600, fontFamily: 'Nunito, sans-serif' }}>
+                  {errors.name.message}
+                </p>
+              )}
+            </div>
+
+            {/* Email Field */}
+            <div>
+              <label style={labelStyle}>Email Address</label>
+              <div style={{ position: 'relative' }}>
+                <Mail style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-foreground)' }} size={18} />
+                <input
+                  {...register('email')}
+                  type="email"
+                  placeholder="you@example.com"
+                  className="input-base"
+                  style={{ paddingLeft: '44px' }}
+                />
+              </div>
+              {errors.email && (
+                <p style={{ color: 'var(--destructive)', fontSize: '0.8rem', marginTop: '4px', fontWeight: 600, fontFamily: 'Nunito, sans-serif' }}>
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
+
+            {/* Password Field */}
+            <div>
+              <label style={labelStyle}>Password</label>
+              <div style={{ position: 'relative' }}>
+                <Lock style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-foreground)' }} size={18} />
+                <input
+                  {...register('password')}
+                  type="password"
+                  placeholder="••••••••"
+                  className="input-base"
+                  style={{ paddingLeft: '44px' }}
+                />
+              </div>
+              {errors.password && (
+                <p style={{ color: 'var(--destructive)', fontSize: '0.8rem', marginTop: '4px', fontWeight: 600, fontFamily: 'Nunito, sans-serif' }}>
+                  {errors.password.message}
+                </p>
+              )}
+            </div>
+
+            {/* Confirm Password Field */}
+            <div>
+              <label style={labelStyle}>Confirm Password</label>
+              <div style={{ position: 'relative' }}>
+                <Lock style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--muted-foreground)' }} size={18} />
+                <input
+                  {...register('confirmPassword')}
+                  type="password"
+                  placeholder="••••••••"
+                  className="input-base"
+                  style={{ paddingLeft: '44px' }}
+                />
+              </div>
+              {errors.confirmPassword && (
+                <p style={{ color: 'var(--destructive)', fontSize: '0.8rem', marginTop: '4px', fontWeight: 600, fontFamily: 'Nunito, sans-serif' }}>
+                  {errors.confirmPassword.message}
+                </p>
+              )}
+            </div>
+
+            {/* Terms */}
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" className="w-4 h-4 mt-1 rounded" style={{ accentColor: 'var(--primary)', flexShrink: 0 }} />
+              <span style={{ fontSize: '0.85rem', color: 'var(--muted-foreground)', fontFamily: 'Nunito Sans, sans-serif', lineHeight: 1.5 }}>
+                I agree to the Terms of Service and Privacy Policy
+              </span>
+            </label>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="button-primary w-full h-12 text-base flex items-center justify-center gap-2"
+              style={{ opacity: isLoading ? 0.7 : 1, marginTop: '8px' }}
+            >
+              {isLoading ? 'Creating account...' : 'Create Account'} <ArrowRight size={20} />
+            </button>
+          </form>
+
+          {/* Divider */}
+          <div style={{ textAlign: 'center', margin: '20px 0', position: 'relative' }}>
+            <div style={{ position: 'absolute', inset: '50% 0 0', borderTop: '2px dashed var(--border)' }} />
+            <span
+              style={{
+                position: 'relative',
+                background: 'var(--card)',
+                padding: '0 12px',
+                fontSize: '0.8rem',
+                color: 'var(--muted-foreground)',
+                fontFamily: 'Nunito, sans-serif',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+              }}
+            >
+              Already have an account?
+            </span>
+          </div>
+
+          {/* Sign In Link */}
+          <button
+            onClick={onLogin}
+            className="w-full h-12 text-base rounded-xl transition-all duration-200 flex items-center justify-center"
+            style={{
+              border: '2px solid var(--foreground)',
+              boxShadow: '3px 3px 0px var(--foreground)',
+              background: 'var(--secondary)',
+              color: 'var(--foreground)',
+              fontFamily: 'Nunito, sans-serif',
+              fontWeight: 800,
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.transform = 'translate(-1px, -1px)';
+              e.currentTarget.style.boxShadow = '4px 4px 0px var(--foreground)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.transform = '';
+              e.currentTarget.style.boxShadow = '3px 3px 0px var(--foreground)';
+            }}
+          >
+            Sign In
+          </button>
+        </div>
 
         {/* Footer */}
-        <p className="text-center text-sm text-muted-foreground mt-6">
+        <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--muted-foreground)', marginTop: '16px', fontFamily: 'Nunito Sans, sans-serif' }}>
           By creating an account, you agree to our Terms of Service and Privacy Policy
         </p>
       </div>

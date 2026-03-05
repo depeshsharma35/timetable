@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { DashboardLayout } from '@/components/DashboardLayout';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Plus, Trash2, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -86,12 +84,12 @@ export default function AttendancePage() {
       if (record.id === id) {
         const newPresent = record.present + 1;
         const percentage = calculatePercentage(newPresent, record.total);
-        
+
         if (percentage < 75) {
           setWarningSubject(record.subject);
           setShowWarning(true);
         }
-        
+
         return { ...record, present: newPresent };
       }
       return record;
@@ -108,69 +106,161 @@ export default function AttendancePage() {
   const totalPresent = records.reduce((sum, r) => sum + r.present, 0);
   const overallPercentage = calculatePercentage(totalPresent, totalClasses);
 
+  const labelStyle = {
+    display: 'block',
+    fontFamily: 'Nunito, sans-serif',
+    fontWeight: 700,
+    fontSize: '0.75rem',
+    textTransform: 'uppercase' as const,
+    letterSpacing: '0.08em',
+    color: 'var(--foreground)',
+    marginBottom: '6px',
+  };
+
   return (
     <DashboardLayout currentPage="attendance" onLogout={handleLogout}>
       {/* Low Attendance Warning Modal */}
       {showWarning && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <Card className="max-w-md p-8 card-shadow animate-slideUp">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
-                <AlertCircle className="text-warning" size={24} />
-              </div>
-              <h2 className="text-2xl font-bold">Attendance Alert</h2>
+        <div className="fixed inset-0 flex items-center justify-center z-50 p-4" style={{ background: 'rgba(44,24,16,0.6)', backdropFilter: 'blur(4px)' }}>
+          <div
+            className="max-w-md w-full rounded-3xl p-8 animate-slideUp"
+            style={{
+              background: 'var(--card)',
+              border: '3px solid var(--foreground)',
+              boxShadow: '8px 8px 0px var(--foreground)',
+            }}
+          >
+            <div className="text-center mb-6">
+              <div style={{ fontSize: '3.5rem', marginBottom: '12px' }}>⚠️</div>
+              <h2
+                style={{
+                  fontFamily: 'Nunito, sans-serif',
+                  fontWeight: 900,
+                  fontSize: '1.5rem',
+                  textTransform: 'uppercase',
+                  color: 'var(--foreground)',
+                  marginBottom: '12px',
+                }}
+              >
+                Attendance Alert!
+              </h2>
+              <p style={{ color: 'var(--muted-foreground)', lineHeight: 1.7, fontFamily: 'Nunito Sans, sans-serif' }}>
+                ⚠️ Your attendance in{' '}
+                <span style={{ fontWeight: 800, color: 'var(--foreground)' }}>{warningSubject}</span>{' '}
+                is low. Don't bunk classes. Attend lectures regularly to maintain good academic standing.
+              </p>
             </div>
-            <p className="text-muted-foreground mb-6">
-              ⚠️ Your attendance in <span className="font-semibold text-foreground">{warningSubject}</span> is low. Don't bunk classes. Attend lectures regularly to maintain good academic standing.
-            </p>
-            <Button
+            <button
               onClick={() => setShowWarning(false)}
-              className="button-primary w-full"
+              className="button-primary w-full h-12 text-base flex items-center justify-center"
             >
-              I Understand
-            </Button>
-          </Card>
+              I Understand 👍
+            </button>
+          </div>
         </div>
       )}
 
       {/* Header */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex items-center justify-between animate-slideUp">
         <div>
-          <h1 className="text-4xl font-bold mb-2">Attendance Tracker</h1>
-          <p className="text-muted-foreground">Monitor and manage your class attendance</p>
+          <h1 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: 'clamp(1.8rem, 3vw, 2.5rem)', textTransform: 'uppercase', color: 'var(--foreground)', lineHeight: 1 }}>
+            Attendance
+          </h1>
+          <p style={{ color: 'var(--success)', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: '4px' }}>
+            Monitor your class attendance
+          </p>
         </div>
-        <Button onClick={() => setShowForm(!showForm)} className="button-primary">
-          <Plus size={20} className="mr-2" /> Add Subject
-        </Button>
+        <button
+          onClick={() => setShowForm(!showForm)}
+          className="button-primary h-11 px-5 text-sm flex items-center gap-2"
+        >
+          <Plus size={18} /> Add Subject
+        </button>
       </div>
 
-      {/* Overall Stats */}
-      <div className="grid md:grid-cols-3 gap-6 mb-8">
-        <Card className="p-6 card-shadow">
-          <p className="text-muted-foreground text-sm mb-1">Total Classes</p>
-          <h3 className="text-3xl font-bold">{totalClasses}</h3>
-        </Card>
-
-        <Card className="p-6 card-shadow">
-          <p className="text-muted-foreground text-sm mb-1">Classes Attended</p>
-          <h3 className="text-3xl font-bold">{totalPresent}</h3>
-        </Card>
-
-        <Card className={`p-6 card-shadow ${overallPercentage < 75 ? 'border-warning/50' : ''}`}>
-          <p className="text-muted-foreground text-sm mb-1">Overall Attendance</p>
-          <h3 className={`text-3xl font-bold ${overallPercentage < 75 ? 'text-warning' : 'text-success'}`}>
-            {overallPercentage}%
-          </h3>
-        </Card>
+      {/* Overall Stats — Table style */}
+      <div
+        className="rounded-2xl overflow-hidden mb-8"
+        style={{
+          border: '2px solid var(--foreground)',
+          boxShadow: '4px 4px 0px var(--foreground)',
+        }}
+      >
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            background: '#F5EDE3',
+            borderBottom: '2px solid var(--foreground)',
+          }}
+        >
+          {['Total Classes', 'Classes Attended', 'Overall Attendance'].map((h, i) => (
+            <div
+              key={i}
+              style={{
+                padding: '12px 20px',
+                fontFamily: 'Nunito, sans-serif',
+                fontWeight: 800,
+                fontSize: '0.7rem',
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                color: 'var(--foreground)',
+                borderRight: i < 2 ? '1px solid var(--foreground)' : 'none',
+              }}
+            >
+              {h}
+            </div>
+          ))}
+        </div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            background: 'var(--card)',
+          }}
+        >
+          <div style={{ padding: '20px', borderRight: '1px solid var(--border)' }}>
+            <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '2.5rem', color: '#C17B5A' }}>
+              {totalClasses}
+            </span>
+          </div>
+          <div style={{ padding: '20px', borderRight: '1px solid var(--border)' }}>
+            <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '2.5rem', color: '#4A9B7F' }}>
+              {totalPresent}
+            </span>
+          </div>
+          <div style={{ padding: '20px' }}>
+            <span style={{
+              fontFamily: 'Nunito, sans-serif',
+              fontWeight: 900,
+              fontSize: '2.5rem',
+              color: overallPercentage < 75 ? 'var(--warning)' : 'var(--success)',
+            }}>
+              {overallPercentage}%
+            </span>
+          </div>
+        </div>
       </div>
 
-      {/* Add Subject Form */}
+      {/* Add Record Form */}
       {showForm && (
-        <Card className="p-6 mb-8 card-shadow">
-          <h2 className="text-xl font-bold mb-4">Add Attendance Record</h2>
-          <div className="grid md:grid-cols-3 gap-4 mb-4">
+        <div
+          className="rounded-2xl p-6 mb-8 animate-slideDown"
+          style={{
+            background: 'var(--card)',
+            border: '2px solid var(--foreground)',
+            boxShadow: '6px 6px 0px var(--foreground)',
+          }}
+        >
+          <div className="flex items-center gap-3 mb-5">
+            <span style={{ fontSize: '1.5rem' }}>📊</span>
+            <h2 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase', color: 'var(--foreground)' }}>
+              Add Attendance Record
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-4 mb-5">
             <div>
-              <label className="block text-sm font-medium mb-2">Subject Name *</label>
+              <label style={labelStyle}>Subject Name *</label>
               <input
                 type="text"
                 placeholder="e.g., Mathematics"
@@ -181,7 +271,7 @@ export default function AttendancePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Total Classes *</label>
+              <label style={labelStyle}>Total Classes *</label>
               <input
                 type="number"
                 placeholder="e.g., 20"
@@ -192,7 +282,7 @@ export default function AttendancePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-2">Classes Attended *</label>
+              <label style={labelStyle}>Classes Attended *</label>
               <input
                 type="number"
                 placeholder="e.g., 18"
@@ -204,65 +294,139 @@ export default function AttendancePage() {
           </div>
 
           <div className="flex gap-3">
-            <Button onClick={handleAddRecord} className="button-primary">Add Record</Button>
-            <Button onClick={() => setShowForm(false)} variant="outline" className="border-border hover:bg-secondary">Cancel</Button>
+            <button onClick={handleAddRecord} className="button-primary h-10 px-6 text-sm">
+              Add Record
+            </button>
+            <button
+              onClick={() => setShowForm(false)}
+              className="h-10 px-6 text-sm rounded-xl transition-all duration-200"
+              style={{
+                border: '2px solid var(--foreground)',
+                boxShadow: '3px 3px 0px var(--foreground)',
+                background: 'var(--secondary)',
+                fontFamily: 'Nunito, sans-serif',
+                fontWeight: 800,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                color: 'var(--foreground)',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-1px,-1px)'; e.currentTarget.style.boxShadow = '4px 4px 0px var(--foreground)'; }}
+              onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '3px 3px 0px var(--foreground)'; }}
+            >
+              Cancel
+            </button>
           </div>
-        </Card>
+        </div>
       )}
 
       {/* Attendance Records */}
       <div>
-        <h2 className="text-2xl font-bold mb-4">Subject-wise Attendance</h2>
+        <h2 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '1.2rem', textTransform: 'uppercase', color: 'var(--foreground)', marginBottom: '16px' }}>
+          Subject-wise Attendance
+        </h2>
+
         <div className="space-y-4">
           {records.map(record => {
             const percentage = calculatePercentage(record.present, record.total);
             const isLow = percentage < 75;
 
             return (
-              <Card key={record.id} className={`p-6 card-shadow ${isLow ? 'border-warning/50' : ''}`}>
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className="text-lg font-semibold">{record.subject}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {record.present} / {record.total} classes attended
-                    </p>
+              <div
+                key={record.id}
+                className="rounded-2xl overflow-hidden transition-all duration-200"
+                style={{
+                  background: 'var(--card)',
+                  border: `2px solid ${isLow ? 'var(--warning)' : 'var(--foreground)'}`,
+                  boxShadow: `4px 4px 0px ${isLow ? 'var(--warning)' : 'var(--foreground)'}`,
+                }}
+              >
+                {/* Subject Header Row */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '16px 20px',
+                    background: isLow ? '#D4A84310' : '#F5EDE3',
+                    borderBottom: '1px solid var(--border)',
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-10 h-10 flex items-center justify-center rounded-xl text-lg"
+                      style={{ background: isLow ? '#D4A84320' : '#4A9B7F20', border: `2px solid ${isLow ? 'var(--warning)' : 'var(--success)'}` }}
+                    >
+                      {isLow ? '⚠️' : '✅'}
+                    </div>
+                    <div>
+                      <h3 style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 900, fontSize: '1rem', color: 'var(--foreground)' }}>
+                        {record.subject}
+                      </h3>
+                      <p style={{ fontSize: '0.8rem', color: 'var(--muted-foreground)', fontFamily: 'Nunito Sans, sans-serif' }}>
+                        {record.present} / {record.total} classes attended
+                      </p>
+                    </div>
                   </div>
-                  <button onClick={() => handleDeleteRecord(record.id)} className="text-destructive hover:bg-destructive/10 p-2 rounded">
-                    <Trash2 size={20} />
-                  </button>
+                  <div className="flex items-center gap-3">
+                    <span
+                      style={{
+                        fontFamily: 'Nunito, sans-serif',
+                        fontWeight: 900,
+                        fontSize: '1.5rem',
+                        color: isLow ? 'var(--warning)' : 'var(--success)',
+                      }}
+                    >
+                      {percentage}%
+                    </span>
+                    <button
+                      onClick={() => handleDeleteRecord(record.id)}
+                      className="p-2 rounded-lg transition-all duration-200"
+                      style={{ color: 'var(--destructive)' }}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'rgba(212,90,69,0.1)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Progress Bar */}
-                <div className="mb-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">Attendance Percentage</span>
-                    <span className={`text-lg font-bold ${isLow ? 'text-warning' : 'text-success'}`}>
-                      {percentage}%
-                    </span>
-                  </div>
-                  <div className="w-full bg-secondary rounded-full h-3 overflow-hidden">
+                <div style={{ padding: '16px 20px' }}>
+                  <div
+                    style={{
+                      height: '12px',
+                      background: 'var(--secondary)',
+                      borderRadius: '999px',
+                      overflow: 'hidden',
+                      border: '1.5px solid var(--border)',
+                      marginBottom: '12px',
+                    }}
+                  >
                     <div
-                      className={`h-full transition-all duration-300 ${
-                        isLow ? 'bg-warning' : 'bg-success'
-                      }`}
-                      style={{ width: `${percentage}%` }}
+                      style={{
+                        height: '100%',
+                        width: `${percentage}%`,
+                        background: isLow ? 'var(--warning)' : 'var(--success)',
+                        borderRadius: '999px',
+                        transition: 'width 0.5s ease',
+                      }}
                     />
                   </div>
+
                   {isLow && (
-                    <p className="text-warning text-sm mt-2 flex items-center gap-1">
-                      <AlertCircle size={16} /> Attendance below 75% threshold
+                    <p style={{ color: 'var(--warning)', fontSize: '0.8rem', fontFamily: 'Nunito, sans-serif', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '12px' }}>
+                      <AlertCircle size={14} /> Attendance below 75% threshold
                     </p>
                   )}
-                </div>
 
-                {/* Actions */}
-                <Button
-                  onClick={() => handleMarkAttendance(record.id)}
-                  className="button-primary w-full"
-                >
-                  Mark Attended
-                </Button>
-              </Card>
+                  <button
+                    onClick={() => handleMarkAttendance(record.id)}
+                    className="button-primary w-full h-10 text-sm flex items-center justify-center gap-2"
+                  >
+                    ✓ Mark Attended
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>
