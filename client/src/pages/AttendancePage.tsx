@@ -94,7 +94,23 @@ export default function AttendancePage() {
       }
       return record;
     }));
-    toast.success('Attendance marked!');
+    toast.success('✅ Attendance marked!');
+  };
+
+  const handleMarkAbsent = (id: string) => {
+    setRecords(records.map(record => {
+      if (record.id === id) {
+        const newTotal = record.total + 1;
+        const percentage = calculatePercentage(record.present, newTotal);
+        if (percentage < 75) {
+          setWarningSubject(record.subject);
+          setShowWarning(true);
+        }
+        return { ...record, total: newTotal };
+      }
+      return record;
+    }));
+    toast.error('❌ Marked as absent — class added to total');
   };
 
   const handleDeleteRecord = (id: string) => {
@@ -419,12 +435,47 @@ export default function AttendancePage() {
                     </p>
                   )}
 
-                  <button
-                    onClick={() => handleMarkAttendance(record.id)}
-                    className="button-primary w-full h-10 text-sm flex items-center justify-center gap-2"
-                  >
-                    ✓ Mark Attended
-                  </button>
+                  <div className="flex gap-3">
+                    {/* Mark Attended */}
+                    <button
+                      onClick={() => handleMarkAttendance(record.id)}
+                      className="flex-1 h-10 text-sm flex items-center justify-center gap-2 rounded-xl transition-all duration-200"
+                      style={{
+                        background: 'var(--success)',
+                        border: '2px solid var(--foreground)',
+                        boxShadow: '3px 3px 0px var(--foreground)',
+                        fontFamily: 'Nunito, sans-serif',
+                        fontWeight: 800,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em',
+                        color: '#fff',
+                      }}
+                      onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-1px,-1px)'; e.currentTarget.style.boxShadow = '4px 4px 0px var(--foreground)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '3px 3px 0px var(--foreground)'; }}
+                    >
+                      ✓ Mark Attended
+                    </button>
+
+                    {/* Not Marked / Mark Absent */}
+                    <button
+                      onClick={() => handleMarkAbsent(record.id)}
+                      className="flex-1 h-10 text-sm flex items-center justify-center gap-2 rounded-xl transition-all duration-200"
+                      style={{
+                        background: 'var(--destructive)',
+                        border: '2px solid var(--foreground)',
+                        boxShadow: '3px 3px 0px var(--foreground)',
+                        fontFamily: 'Nunito, sans-serif',
+                        fontWeight: 800,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.05em',
+                        color: '#fff',
+                      }}
+                      onMouseEnter={e => { e.currentTarget.style.transform = 'translate(-1px,-1px)'; e.currentTarget.style.boxShadow = '4px 4px 0px var(--foreground)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.transform = ''; e.currentTarget.style.boxShadow = '3px 3px 0px var(--foreground)'; }}
+                    >
+                      ✗ Not Marked
+                    </button>
+                  </div>
                 </div>
               </div>
             );

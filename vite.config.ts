@@ -40,7 +40,7 @@ function trimLogFile(logPath: string, maxSize: number) {
     }
 
     fs.writeFileSync(logPath, keptLines.join("\n"), "utf-8");
-  } catch {}
+  } catch { }
 }
 
 function writeToLogFile(source: LogSource, entries: unknown[]) {

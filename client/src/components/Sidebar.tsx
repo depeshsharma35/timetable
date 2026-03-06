@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { Menu, X, Calendar, BookOpen, BarChart3, Clock, Settings, LogOut, Moon, Sun } from 'lucide-react';
+import { Menu, X, Calendar, BookOpen, BarChart3, Clock, Settings, LogOut, Moon, Sun, Sparkles } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 
 interface SidebarProps {
@@ -14,7 +14,8 @@ export function Sidebar({ currentPage, onLogout }: SidebarProps) {
 
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: Calendar, href: '/dashboard', color: '#C17B5A' },
-    { id: 'timetable', label: 'Timetable', icon: BookOpen, href: '/timetable', color: '#4A9B7F' },
+    // { id: 'timetable', label: 'Timetable', icon: BookOpen, href: '/timetable', color: '#4A9B7F' },
+    { id: 'ai-timetable', label: 'AI Planner', icon: Sparkles, href: '/ai-timetable', color: '#8B5CF6' },
     { id: 'attendance', label: 'Attendance', icon: BarChart3, href: '/attendance', color: '#D4A843' },
     { id: 'timer', label: 'Focus Timer', icon: Clock, href: '/timer', color: '#E8836A' },
     { id: 'settings', label: 'Settings', icon: Settings, href: '/settings', color: '#8BBAB3' },
@@ -46,9 +47,8 @@ export function Sidebar({ currentPage, onLogout }: SidebarProps) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-screen w-64 flex flex-col transition-transform duration-300 z-40 md:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed left-0 top-0 h-screen w-64 flex flex-col transition-transform duration-300 z-40 md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
         style={{
           background: 'var(--sidebar)',
           borderRight: '3px solid var(--border)',

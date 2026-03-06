@@ -93,6 +93,11 @@ const FORGE_BASE_URL =
 const MAPS_PROXY_URL = `${FORGE_BASE_URL}/v1/maps/proxy`;
 
 function loadMapScript() {
+  // Guard: skip if API key is not configured — prevents "Params are not set" Google Maps error
+  if (!API_KEY) {
+    return Promise.resolve(null);
+  }
+
   return new Promise(resolve => {
     const script = document.createElement("script");
     script.src = `${MAPS_PROXY_URL}/maps/api/js?key=${API_KEY}&v=weekly&libraries=marker,places,geocoding,geometry`;
@@ -100,10 +105,11 @@ function loadMapScript() {
     script.crossOrigin = "anonymous";
     script.onload = () => {
       resolve(null);
-      script.remove(); // Clean up immediately
+      script.remove();
     };
     script.onerror = () => {
       console.error("Failed to load Google Maps script");
+      resolve(null); // resolve so the promise doesn't hang
     };
     document.head.appendChild(script);
   });
@@ -126,9 +132,16 @@ export function MapView({
   const map = useRef<google.maps.Map | null>(null);
 
   const init = usePersistFn(async () => {
+    // Skip map init if API key is not set
+    if (!API_KEY) return;
+
     await loadMapScript();
     if (!mapContainer.current) {
       console.error("Map container not found");
+      return;
+    }
+    if (!window.google?.maps) {
+      console.error("Google Maps SDK did not load");
       return;
     }
     map.current = new window.google.maps.Map(mapContainer.current, {
@@ -148,6 +161,24 @@ export function MapView({
   useEffect(() => {
     init();
   }, [init]);
+
+  // Show placeholder when API key is not configured
+  if (!API_KEY) {
+    return (
+      <div
+        className={cn(
+          "w-full h-[500px] flex items-center justify-center rounded-lg border border-dashed",
+          className
+        )}
+        style={{ background: "#f9f9f9", borderColor: "#ddd" }}
+      >
+        <p style={{ color: "#aaa", fontFamily: "sans-serif", fontSize: "0.85rem", textAlign: "center" }}>
+          🗺️ Map unavailable<br />
+          <code style={{ fontSize: "0.78rem" }}>VITE_FRONTEND_FORGE_API_KEY</code> is not configured
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div ref={mapContainer} className={cn("w-full h-[500px]", className)} />

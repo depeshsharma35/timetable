@@ -55,10 +55,10 @@ export default function Dashboard() {
 
   const quickActions = [
     {
-      label: 'Manage Timetable',
+      label: 'AI Timetable',
       sub: 'View and edit schedules',
       emoji: '📅',
-      href: '/timetable',
+      href: '/ai-timetable',
       color: '#C17B5A',
     },
     {
